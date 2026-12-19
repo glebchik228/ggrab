@@ -1,0 +1,6 @@
+/target/
+/.venv/
+/downloads/
+/.idea/
+*.iml
+*.log
