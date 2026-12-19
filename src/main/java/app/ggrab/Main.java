@@ -13,6 +13,9 @@ public final class Main {
     private static final String HELP = """
             ggrab [параметры] "ССЫЛКА" ["ССЫЛКА" ...]
             ggrab -i links.txt [-j 4] [-N 4]
+            ggrab sync [ССЫЛКА] [-o ПАПКА] [-a] [--dry-run] [--archive-removed]
+              sync                 Скачать недостающее и обновить ggrab.m3u8
+              --archive-removed    Перенести выбывшие записи в .ggrab-archive
 
               -a, --audio          Извлечь MP3 из видео
               --single             Только текущий ролик YouTube со ссылкой на плейлист
@@ -72,9 +75,10 @@ public final class Main {
             return 0;
         }
         try {
+            if (args[0].equals("sync")) return Sync.run(Arrays.copyOfRange(args, 1, args.length));
             return Batch.run(CliOptions.parse(args));
         } catch (IOException e) {
-            System.err.println("Ошибка чтения списка ссылок. " + e.getMessage());
+            System.err.println((args[0].equals("sync") ? "Ошибка синхронизации. " : "Ошибка чтения списка ссылок. ") + e.getMessage());
             return 1;
         }
     }

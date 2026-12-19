@@ -28,7 +28,7 @@ final class Download {
         }
     }
 
-    private static String executable(String name) {
+    static String executable(String name) {
         Path local = ENV.resolve(WINDOWS ? "Scripts" : "bin").resolve(WINDOWS ? name + ".exe" : name);
         return Files.isRegularFile(local) ? local.toString() : name;
     }
@@ -41,18 +41,24 @@ final class Download {
             for (var song : YandexMusic.fetch(media.url())) {
                 if (cancelled) return false;
                 var track = new Media(media.url(), media.service(), song);
-                ok &= run(track, folder, true, false, Parallelism.defaults(track), log);
+                ok &= run(track, folder, true, false, Parallelism.defaults(track), null, log);
             }
             return ok;
         }
-        return run(media, folder, audio, single, Parallelism.defaults(media), log);
+        return run(media, folder, audio, single, Parallelism.defaults(media), null, log);
     }
 
-    boolean run(Media media, Path folder, boolean audio, boolean single, Parallelism parallel, Consumer<String> log)
+    boolean run(Media media, Path folder, boolean audio, boolean single, Parallelism parallel, String syncItems, Consumer<String> log)
             throws IOException, InterruptedException {
         log.accept(media.description(audio));
         Files.createDirectories(folder);
         var command = new ArrayList<>(media.command(audio, single, parallel));
+        if (syncItems != null) {
+            int template = command.indexOf(media.service() == Media.Service.SPOTIFY ? "--output" : "-o") + 1;
+            String path = command.get(template);
+            command.set(template, path.substring(path.lastIndexOf('/') + 1));
+            if (!syncItems.isEmpty()) command.addAll(command.indexOf("--"), java.util.List.of("--playlist-items", syncItems));
+        }
         String tool = command.get(0);
         command.set(0, executable(tool));
         Path errors = null;

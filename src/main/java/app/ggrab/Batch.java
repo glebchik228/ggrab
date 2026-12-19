@@ -10,7 +10,8 @@ import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 
 final class Batch {
-    record Job(Media media, Parallelism parallel) {
+    record Job(Media media, Parallelism parallel, String syncItems) {
+        Job(Media media, Parallelism parallel) { this(media, parallel, null); }
         String details() {
             if (media.service() == Media.Service.SPOTIFY) return "потоков spotDL " + parallel.workers();
             if (media.service() == Media.Service.GALLERY) return "gallery-dl";
@@ -90,7 +91,7 @@ final class Batch {
             downloads.add(download);
             tasks.add(() -> {
                 try {
-                    return download.run(job.media(), options.folder(), options.audio(), options.single(), job.parallel(), log);
+                    return download.run(job.media(), options.folder(), options.audio(), options.single(), job.parallel(), job.syncItems(), log);
                 } catch (IOException e) {
                     System.err.println(prefix + e.getMessage());
                     return false;

@@ -12,6 +12,10 @@ import java.util.List;
 record CliOptions(Path folder, boolean audio, boolean single, boolean dryRun,
                   int jobs, int fragments, boolean gallery, boolean listTracks, List<String> urls) {
     static CliOptions parse(String[] args) throws IOException {
+        return parse(args, false);
+    }
+
+    static CliOptions parse(String[] args, boolean sync) throws IOException {
         boolean audio = false, single = false, dryRun = false, gallery = false, listTracks = false;
         int jobs = Parallelism.DEFAULT_JOBS;
         int fragments = Parallelism.DEFAULT_FRAGMENTS;
@@ -43,7 +47,7 @@ record CliOptions(Path folder, boolean audio, boolean single, boolean dryRun,
                 }
             }
         }
-        if (urls.isEmpty()) throw new IllegalArgumentException("Укажите ссылку или список ссылок. Справка — ggrab --help");
+        if (!sync && urls.isEmpty()) throw new IllegalArgumentException("Укажите ссылку или список ссылок. Справка — ggrab --help");
         if (gallery && (audio || listTracks) || listTracks && dryRun)
             throw new IllegalArgumentException("Проверьте совместимость --gallery, --audio, --list-tracks и --dry-run.");
         return new CliOptions(folder, audio, single, dryRun, jobs, fragments, gallery, listTracks, urls);

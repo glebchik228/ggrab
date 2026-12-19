@@ -73,6 +73,20 @@ class DownloadTest {
 
             Path playlist = destination.resolve("playlist");
             String playlistUrl = base + "/playlist?list=PLdemo";
+            Path sync = temp.resolve("sync");
+            assertEquals(0, Main.cli("sync", playlistUrl, "-o", sync.toString(), "--dry-run"));
+            assertFalse(Files.exists(sync));
+            assertEquals(0, Main.cli("sync", playlistUrl, "-o", sync.toString()));
+            var original = find(sync, ".mp4");
+            var renamed = Files.move(original, original.resolveSibling("new " + original.getFileName()));
+            var stamp = Files.getLastModifiedTime(renamed);
+            assertEquals(0, Main.cli("sync", "-o", sync.toString()));
+            assertEquals(stamp, Files.getLastModifiedTime(renamed));
+            assertFalse(Files.exists(original));
+            assertTrue(Files.readString(sync.resolve(Sync.LIST)).contains(renamed.getFileName().toString()));
+            Files.delete(renamed);
+            assertEquals(0, Main.cli("sync", "-o", sync.toString()));
+            assertTrue(Files.exists(original));
             assertEquals(0, Main.cli("-o", playlist.toString(), playlistUrl));
             try (var files = Files.walk(playlist)) {
                 var videos = files.filter(Files::isRegularFile).sorted().toList();
